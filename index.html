@@ -3,933 +3,163 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VRFS KIT STUDIO — Official Kit Hub</title>
+<title>VRFS KIT STUDIO</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,300;0,400;0,600;0,700;0,800;0,900;1,700&family=Barlow:wght@300;400;500;600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
   :root {
     --pitch: #0a0d0f;
-    --turf: #0e1a12;
+    --card: #111519;
     --lime: #b8ff35;
     --cyan: #00e5ff;
     --red: #ff2d55;
-    --gold: #ffd700;
-    --card: #111519;
     --border: rgba(184,255,53,0.15);
     --text: #e8edf0;
     --muted: #6b7a82;
     --mono: 'Share Tech Mono', monospace;
   }
-
   html { scroll-behavior: smooth; }
+  body { background: var(--pitch); color: var(--text); font-family: 'Barlow', sans-serif; font-weight: 300; overflow-x: hidden; cursor: none; }
 
-  body {
-    background: var(--pitch);
-    color: var(--text);
-    font-family: 'Barlow', sans-serif;
-    font-weight: 300;
-    overflow-x: hidden;
-    cursor: none;
-  }
+  .cursor { position: fixed; width: 12px; height: 12px; background: var(--lime); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%,-50%); mix-blend-mode: exclusion; transition: width .2s, height .2s; }
+  .cursor-ring { position: fixed; width: 36px; height: 36px; border: 1.5px solid var(--lime); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%,-50%); transition: width .3s, height .3s; opacity: .5; }
 
-  /* CUSTOM CURSOR */
-  .cursor {
-    position: fixed;
-    width: 12px; height: 12px;
-    background: var(--lime);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9999;
-    transform: translate(-50%, -50%);
-    transition: transform 0.1s, width 0.2s, height 0.2s, background 0.2s;
-    mix-blend-mode: exclusion;
-  }
-  .cursor-ring {
-    position: fixed;
-    width: 36px; height: 36px;
-    border: 1.5px solid var(--lime);
-    border-radius: 50%;
-    pointer-events: none;
-    z-index: 9998;
-    transform: translate(-50%, -50%);
-    transition: transform 0.12s ease-out, width 0.3s, height 0.3s, opacity 0.3s;
-    opacity: 0.5;
-  }
+  body::before { content:''; position:fixed; inset:0; background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); opacity:.4; pointer-events:none; z-index:1; }
+  body::after { content:''; position:fixed; inset:0; background:repeating-linear-gradient(0deg,transparent,transparent 2px,rgba(0,0,0,.03) 2px,rgba(0,0,0,.03) 4px); pointer-events:none; z-index:2; }
 
-  /* NOISE TEXTURE OVERLAY */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
-    opacity: 0.4;
-    pointer-events: none;
-    z-index: 1;
-  }
-
-  /* SCANLINES */
-  body::after {
-    content: '';
-    position: fixed;
-    inset: 0;
-    background: repeating-linear-gradient(
-      0deg,
-      transparent,
-      transparent 2px,
-      rgba(0,0,0,0.03) 2px,
-      rgba(0,0,0,0.03) 4px
-    );
-    pointer-events: none;
-    z-index: 2;
-  }
-
-  /* NAV */
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 18px 48px;
-    background: rgba(10,13,15,0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-  }
-
-  .nav-logo {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 1.6rem;
-    letter-spacing: 0.04em;
-    color: var(--lime);
-    text-transform: uppercase;
-  }
-  .nav-logo span { color: var(--text); }
-
-  .nav-links {
-    display: flex;
-    gap: 36px;
-    list-style: none;
-  }
-  .nav-links a {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 600;
-    font-size: 0.85rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--muted);
-    text-decoration: none;
-    transition: color 0.2s;
-  }
-  .nav-links a:hover { color: var(--lime); }
-
-  .nav-badge {
-    font-family: var(--mono);
-    font-size: 0.7rem;
-    color: var(--lime);
-    border: 1px solid var(--lime);
-    padding: 5px 12px;
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
+  nav { position:fixed; top:0; left:0; right:0; z-index:100; display:flex; align-items:center; justify-content:space-between; padding:18px 48px; background:rgba(10,13,15,.85); backdrop-filter:blur(12px); border-bottom:1px solid var(--border); }
+  .nav-logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.6rem; letter-spacing:.04em; color:var(--lime); text-transform:uppercase; }
+  .nav-logo span { color:var(--text); }
+  .nav-badge { font-family:var(--mono); font-size:.7rem; color:var(--lime); border:1px solid var(--lime); padding:5px 12px; text-transform:uppercase; letter-spacing:.08em; }
 
   /* HERO */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    padding: 0 48px 80px;
-    position: relative;
-    overflow: hidden;
-  }
+  .hero { min-height:100vh; display:flex; align-items:center; justify-content:center; padding:120px 48px 80px; position:relative; overflow:hidden; flex-direction:column; text-align:center; }
+  .hero-bg { position:absolute; inset:0; background:radial-gradient(ellipse 80% 60% at 50% 40%,rgba(184,255,53,.06) 0%,transparent 60%),radial-gradient(ellipse 50% 80% at 20% 80%,rgba(0,229,255,.04) 0%,transparent 50%); }
+  .hero-grid { position:absolute; inset:0; background-image:linear-gradient(rgba(184,255,53,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(184,255,53,.04) 1px,transparent 1px); background-size:60px 60px; mask-image:linear-gradient(180deg,transparent 0%,rgba(0,0,0,.8) 40%,transparent 100%); }
 
-  .hero-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse 80% 60% at 70% 40%, rgba(184,255,53,0.06) 0%, transparent 60%),
-      radial-gradient(ellipse 50% 80% at 20% 80%, rgba(0,229,255,0.04) 0%, transparent 50%),
-      linear-gradient(180deg, var(--pitch) 0%, var(--turf) 100%);
-  }
+  .hero-tag { font-family:var(--mono); font-size:.72rem; color:var(--lime); letter-spacing:.15em; text-transform:uppercase; margin-bottom:20px; position:relative; animation:fadeUp .8s .1s both; }
+  .hero-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:clamp(4rem,10vw,8rem); line-height:.88; text-transform:uppercase; position:relative; animation:fadeUp .8s .25s both; }
+  .hero-title .accent { color:var(--lime); }
+  .hero-sub { margin-top:24px; font-size:1rem; color:var(--muted); max-width:500px; line-height:1.65; position:relative; animation:fadeUp .8s .4s both; }
+  .hero-ctas { display:flex; gap:16px; margin-top:36px; position:relative; animation:fadeUp .8s .55s both; justify-content:center; flex-wrap:wrap; }
 
-  .hero-pitch-lines {
-    position: absolute;
-    inset: 0;
-    background-image:
-      linear-gradient(rgba(184,255,53,0.04) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(184,255,53,0.04) 1px, transparent 1px);
-    background-size: 60px 60px;
-    mask-image: linear-gradient(180deg, transparent 0%, rgba(0,0,0,0.8) 40%, transparent 100%);
-  }
-
-  .hero-kit-preview {
-    position: absolute;
-    right: 6%;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 340px;
-    animation: kitFloat 4s ease-in-out infinite;
-  }
-
-  @keyframes kitFloat {
-    0%, 100% { transform: translateY(-50%) translateY(0); }
-    50% { transform: translateY(-50%) translateY(-18px); }
-  }
-
-  .kit-svg-hero {
-    width: 100%;
-    filter: drop-shadow(0 30px 60px rgba(184,255,53,0.2)) drop-shadow(0 0 80px rgba(0,229,255,0.1));
-  }
-
-  .hero-tag {
-    font-family: var(--mono);
-    font-size: 0.72rem;
-    color: var(--lime);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-bottom: 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-  .hero-tag::before {
-    content: '';
-    display: block;
-    width: 32px;
-    height: 1px;
-    background: var(--lime);
-  }
-
-  .hero-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: clamp(4rem, 10vw, 9rem);
-    line-height: 0.88;
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    max-width: 700px;
-  }
-  .hero-title .accent { color: var(--lime); }
-  .hero-title .italic { font-style: italic; color: var(--muted); font-weight: 700; }
-
-  .hero-sub {
-    margin-top: 28px;
-    font-size: 1rem;
-    color: var(--muted);
-    max-width: 420px;
-    line-height: 1.65;
-  }
-
-  .hero-ctas {
-    display: flex;
-    gap: 16px;
-    margin-top: 40px;
-    flex-wrap: wrap;
-  }
-
-  .btn-primary {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 0.9rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    background: var(--lime);
-    color: var(--pitch);
-    border: none;
-    padding: 14px 36px;
-    cursor: none;
-    transition: all 0.2s;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  }
-  .btn-primary:hover {
-    background: #d4ff6a;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 40px rgba(184,255,53,0.35);
-  }
-
-  .btn-secondary {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 0.9rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    background: transparent;
-    color: var(--text);
-    border: 1px solid rgba(255,255,255,0.2);
-    padding: 14px 36px;
-    cursor: none;
-    transition: all 0.2s;
-    clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
-  }
-  .btn-secondary:hover {
-    border-color: var(--cyan);
-    color: var(--cyan);
-  }
-
-  .hero-stats {
-    position: absolute;
-    right: 48px;
-    bottom: 80px;
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-    text-align: right;
-  }
-  .stat-item { }
-  .stat-num {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 800;
-    font-size: 2.4rem;
-    color: var(--lime);
-    line-height: 1;
-  }
-  .stat-label {
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
+  .btn-primary { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.9rem; letter-spacing:.12em; text-transform:uppercase; background:var(--lime); color:var(--pitch); border:none; padding:14px 36px; cursor:none; transition:all .2s; clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px)); }
+  .btn-primary:hover { background:#d4ff6a; transform:translateY(-2px); box-shadow:0 12px 40px rgba(184,255,53,.35); }
+  .btn-secondary { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.9rem; letter-spacing:.12em; text-transform:uppercase; background:transparent; color:var(--text); border:1px solid rgba(255,255,255,.2); padding:14px 36px; cursor:none; transition:all .2s; clip-path:polygon(0 0,calc(100% - 10px) 0,100% 10px,100% 100%,10px 100%,0 calc(100% - 10px)); }
+  .btn-secondary:hover { border-color:var(--cyan); color:var(--cyan); }
 
   /* MARQUEE */
-  .marquee-bar {
-    background: var(--lime);
-    padding: 10px 0;
-    overflow: hidden;
-    position: relative;
-    z-index: 5;
-  }
-  .marquee-track {
-    display: flex;
-    gap: 0;
-    animation: marquee 18s linear infinite;
-    white-space: nowrap;
-  }
-  .marquee-item {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 0.8rem;
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    color: var(--pitch);
-    padding: 0 32px;
-    display: flex;
-    align-items: center;
-    gap: 16px;
-  }
-  .marquee-item::after {
-    content: '◆';
-    font-size: 0.5rem;
-  }
-  @keyframes marquee {
-    from { transform: translateX(0); }
-    to { transform: translateX(-50%); }
-  }
+  .marquee-bar { background:var(--lime); padding:10px 0; overflow:hidden; position:relative; z-index:5; }
+  .marquee-track { display:flex; animation:marquee 18s linear infinite; white-space:nowrap; }
+  .marquee-item { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.8rem; letter-spacing:.15em; text-transform:uppercase; color:var(--pitch); padding:0 32px; display:flex; align-items:center; gap:16px; }
+  .marquee-item::after { content:'◆'; font-size:.5rem; }
+  @keyframes marquee { from { transform:translateX(0); } to { transform:translateX(-50%); } }
 
-  /* SECTIONS */
-  section { position: relative; z-index: 5; }
+  /* KIT STUDIO SECTION */
+  .studio { position:relative; z-index:5; padding:80px 48px; }
+  .studio-inner { max-width:1200px; margin:0 auto; display:grid; grid-template-columns:1fr 1fr; gap:60px; align-items:start; }
 
-  .section-label {
-    font-family: var(--mono);
-    font-size: 0.68rem;
-    color: var(--lime);
-    letter-spacing: 0.18em;
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 12px;
-  }
-  .section-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
+  /* PREVIEW PANEL */
+  .preview-panel { position:sticky; top:100px; }
+  .preview-label { font-family:var(--mono); font-size:.68rem; color:var(--lime); letter-spacing:.18em; text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .preview-label::after { content:''; flex:1; height:1px; background:var(--border); }
 
-  .section-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: clamp(2.5rem, 5vw, 4rem);
-    text-transform: uppercase;
-    letter-spacing: -0.01em;
-    line-height: 1;
-  }
+  .jersey-stage { background:var(--card); border:1px solid var(--border); position:relative; display:flex; align-items:center; justify-content:center; height:460px; overflow:hidden; }
+  .jersey-stage::before { content:''; position:absolute; inset:0; background:radial-gradient(ellipse at 50% 40%,rgba(184,255,53,.07) 0%,transparent 65%); }
 
-  /* KITS SECTION */
-  .kits-section {
-    padding: 100px 48px;
-  }
+  #jerseyCanvas { width:300px; height:360px; position:relative; z-index:2; filter:drop-shadow(0 20px 60px rgba(0,0,0,.7)); transition:filter .3s; }
+  .jersey-stage:hover #jerseyCanvas { filter:drop-shadow(0 24px 70px rgba(0,0,0,.8)) drop-shadow(0 0 40px rgba(184,255,53,.12)); }
 
-  .kits-header {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    margin-bottom: 60px;
-  }
+  .stage-corner { position:absolute; width:20px; height:20px; border-color:var(--lime); border-style:solid; opacity:.3; }
+  .stage-corner.tl { top:12px; left:12px; border-width:1px 0 0 1px; }
+  .stage-corner.tr { top:12px; right:12px; border-width:1px 1px 0 0; }
+  .stage-corner.bl { bottom:12px; left:12px; border-width:0 0 1px 1px; }
+  .stage-corner.br { bottom:12px; right:12px; border-width:0 1px 1px 0; }
 
-  .filter-tabs {
-    display: flex;
-    gap: 4px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 4px;
-  }
+  .preview-meta { display:flex; justify-content:space-between; padding:14px 16px; border:1px solid var(--border); border-top:none; background:rgba(255,255,255,.02); }
+  .meta-item { text-align:center; }
+  .meta-val { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; color:var(--text); }
+  .meta-key { font-family:var(--mono); font-size:.58rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
 
-  .filter-tab {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 600;
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 8px 20px;
-    border: none;
-    background: transparent;
-    color: var(--muted);
-    cursor: none;
-    transition: all 0.2s;
-  }
-  .filter-tab.active, .filter-tab:hover {
-    background: var(--lime);
-    color: var(--pitch);
-  }
+  /* CONTROLS PANEL */
+  .controls-panel {}
+  .controls-label { font-family:var(--mono); font-size:.68rem; color:var(--lime); letter-spacing:.18em; text-transform:uppercase; margin-bottom:16px; display:flex; align-items:center; gap:10px; }
+  .controls-label::after { content:''; flex:1; height:1px; background:var(--border); }
 
-  /* KIT CARDS GRID */
-  .kits-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 2px;
-  }
+  .control-group { margin-bottom:28px; }
+  .control-title { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:1rem; text-transform:uppercase; letter-spacing:.05em; margin-bottom:12px; color:var(--text); }
 
-  .kit-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    position: relative;
-    overflow: hidden;
-    transition: all 0.3s;
-    cursor: none;
-  }
-  .kit-card::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(135deg, rgba(184,255,53,0.05) 0%, transparent 60%);
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .kit-card:hover { border-color: rgba(184,255,53,0.4); transform: translateY(-4px); }
-  .kit-card:hover::before { opacity: 1; }
+  /* COLOR PICKERS */
+  .color-row { display:flex; align-items:center; gap:12px; margin-bottom:10px; padding:10px 14px; background:var(--card); border:1px solid var(--border); transition:border-color .2s; }
+  .color-row:hover { border-color:rgba(184,255,53,.3); }
+  .color-swatch-wrap { position:relative; width:36px; height:36px; flex-shrink:0; }
+  .color-swatch-wrap input[type="color"] { position:absolute; inset:0; opacity:0; width:100%; height:100%; cursor:none; border:none; }
+  .color-swatch { width:36px; height:36px; border:1px solid rgba(255,255,255,.1); pointer-events:none; transition:box-shadow .2s; }
+  .color-row:hover .color-swatch { box-shadow:0 0 0 2px var(--lime); }
+  .color-info { flex:1; }
+  .color-name { font-family:'Barlow Condensed',sans-serif; font-weight:600; font-size:.9rem; text-transform:uppercase; letter-spacing:.04em; }
+  .color-hex { font-family:var(--mono); font-size:.62rem; color:var(--muted); text-transform:uppercase; }
+  .color-edit-btn { font-family:var(--mono); font-size:.6rem; color:var(--lime); text-transform:uppercase; letter-spacing:.08em; background:none; border:1px solid rgba(184,255,53,.25); padding:4px 10px; cursor:none; transition:all .2s; }
+  .color-edit-btn:hover { background:rgba(184,255,53,.1); }
 
-  .kit-card-image {
-    background: linear-gradient(160deg, #0e1a12, #111519);
-    height: 220px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    position: relative;
-    overflow: hidden;
-  }
+  /* PRESETS */
+  .preset-swatches { display:flex; gap:8px; flex-wrap:wrap; }
+  .preset { width:36px; height:36px; border:2px solid transparent; cursor:none; transition:all .2s; position:relative; }
+  .preset:hover, .preset.active { border-color:var(--lime); transform:scale(1.1); }
+  .preset-split { width:36px; height:36px; }
 
-  .kit-jersey {
-    width: 130px;
-    transition: transform 0.4s ease;
-    filter: drop-shadow(0 10px 30px rgba(0,0,0,0.6));
-  }
-  .kit-card:hover .kit-jersey {
-    transform: scale(1.08) translateY(-4px);
-  }
+  /* TEAM INFO */
+  .input-field { width:100%; background:var(--card); border:1px solid var(--border); padding:12px 14px; color:var(--text); font-family:'Barlow Condensed',sans-serif; font-size:1.1rem; font-weight:600; letter-spacing:.05em; text-transform:uppercase; outline:none; transition:border-color .2s; }
+  .input-field:focus { border-color:rgba(184,255,53,.5); }
+  .input-field::placeholder { color:var(--muted); }
+  .input-row { display:grid; grid-template-columns:1fr 80px; gap:8px; margin-bottom:8px; }
 
-  .kit-badge {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    font-family: var(--mono);
-    font-size: 0.6rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    padding: 4px 8px;
-    background: var(--lime);
-    color: var(--pitch);
-    font-weight: bold;
-  }
+  /* PATTERN */
+  .pattern-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .pattern-btn { background:var(--card); border:1px solid var(--border); padding:10px 8px; cursor:none; transition:all .2s; font-family:var(--mono); font-size:.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; text-align:center; }
+  .pattern-btn:hover, .pattern-btn.active { border-color:var(--lime); color:var(--lime); background:rgba(184,255,53,.05); }
 
-  .kit-season {
-    position: absolute;
-    bottom: 12px;
-    left: 12px;
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    color: var(--muted);
-    letter-spacing: 0.08em;
-  }
+  /* DOWNLOAD SECTION */
+  .download-section { margin-top:32px; padding:24px; background:rgba(184,255,53,.04); border:1px solid rgba(184,255,53,.2); }
+  .dl-header { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.2rem; text-transform:uppercase; color:var(--lime); margin-bottom:6px; }
+  .dl-sub { font-family:var(--mono); font-size:.62rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; margin-bottom:20px; }
+  .dl-file-row { display:flex; align-items:center; justify-content:space-between; padding:10px 14px; background:var(--card); border:1px solid var(--border); margin-bottom:6px; }
+  .dl-file-info { display:flex; align-items:center; gap:10px; }
+  .dl-file-icon { font-family:var(--mono); font-size:.55rem; font-weight:bold; color:var(--lime); background:rgba(184,255,53,.1); border:1px solid rgba(184,255,53,.25); padding:4px 6px; letter-spacing:.04em; }
+  .dl-file-name { font-size:.82rem; }
+  .dl-file-size { font-family:var(--mono); font-size:.6rem; color:var(--muted); }
+  .btn-dl { font-family:'Barlow Condensed',sans-serif; font-weight:700; font-size:.75rem; letter-spacing:.1em; text-transform:uppercase; background:var(--lime); color:var(--pitch); border:none; padding:8px 16px; cursor:none; transition:all .2s; text-decoration:none; display:inline-block; }
+  .btn-dl:hover { background:#d4ff6a; box-shadow:0 4px 20px rgba(184,255,53,.3); }
 
-  .kit-card-body {
-    padding: 20px 24px 24px;
-    border-top: 1px solid var(--border);
-  }
+  /* HOW TO */
+  .how-section { position:relative; z-index:5; padding:80px 48px; background:linear-gradient(180deg,transparent,rgba(14,26,18,.4),transparent); }
+  .how-inner { max-width:1200px; margin:0 auto; }
+  .section-label { font-family:var(--mono); font-size:.68rem; color:var(--lime); letter-spacing:.18em; text-transform:uppercase; margin-bottom:12px; display:flex; align-items:center; gap:12px; }
+  .section-label::after { content:''; flex:1; height:1px; background:var(--border); }
+  .section-title { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:clamp(2.5rem,5vw,4rem); text-transform:uppercase; letter-spacing:-.01em; line-height:1; margin-bottom:48px; }
+  .steps-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--border); border:1px solid var(--border); }
+  .step { background:var(--card); padding:36px 28px; position:relative; overflow:hidden; }
+  .step::before { content:attr(data-num); position:absolute; top:-10px; right:20px; font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:6rem; color:rgba(184,255,53,.04); line-height:1; pointer-events:none; }
+  .step-icon { width:40px; height:40px; background:rgba(184,255,53,.08); border:1px solid rgba(184,255,53,.2); display:flex; align-items:center; justify-content:center; margin-bottom:16px; color:var(--lime); }
+  .step-title { font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.1rem; text-transform:uppercase; margin-bottom:8px; }
+  .step-desc { font-size:.82rem; color:var(--muted); line-height:1.6; }
 
-  .kit-name {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 800;
-    font-size: 1.4rem;
-    text-transform: uppercase;
-    letter-spacing: 0.02em;
-    margin-bottom: 4px;
-  }
+  footer { border-top:1px solid var(--border); padding:40px 48px; display:flex; align-items:center; justify-content:space-between; position:relative; z-index:5; margin-top:40px; }
+  .footer-logo { font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.3rem; color:var(--lime); text-transform:uppercase; }
+  .footer-logo span { color:var(--muted); }
+  .footer-text { font-family:var(--mono); font-size:.6rem; color:var(--muted); text-transform:uppercase; letter-spacing:.08em; }
 
-  .kit-meta {
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    color: var(--muted);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin-bottom: 16px;
-  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(24px); } to { opacity:1; transform:translateY(0); } }
+  ::-webkit-scrollbar { width:4px; } ::-webkit-scrollbar-track { background:var(--pitch); } ::-webkit-scrollbar-thumb { background:var(--lime); }
 
-  .kit-colors {
-    display: flex;
-    gap: 6px;
-    margin-bottom: 18px;
-    align-items: center;
-  }
-  .color-dot {
-    width: 14px; height: 14px;
-    border-radius: 50%;
-    border: 1px solid rgba(255,255,255,0.1);
-  }
-  .color-label {
-    font-family: var(--mono);
-    font-size: 0.6rem;
-    color: var(--muted);
-    margin-left: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-
-  .kit-actions {
-    display: flex;
-    gap: 8px;
-  }
-
-  .btn-download {
-    flex: 1;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 0.78rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    background: var(--lime);
-    color: var(--pitch);
-    border: none;
-    padding: 10px 0;
-    cursor: none;
-    transition: all 0.2s;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 7px;
-  }
-  .btn-download:hover {
-    background: #d4ff6a;
-    box-shadow: 0 6px 24px rgba(184,255,53,0.3);
-  }
-  .btn-download svg { width: 13px; height: 13px; }
-
-  .btn-preview {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    background: transparent;
-    color: var(--muted);
-    border: 1px solid var(--border);
-    padding: 10px 16px;
-    cursor: none;
-    transition: all 0.2s;
-  }
-  .btn-preview:hover { border-color: var(--cyan); color: var(--cyan); }
-
-  .kit-dl-info {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 12px;
-    font-family: var(--mono);
-    font-size: 0.6rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-  }
-  .dl-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); display: inline-block; }
-
-  /* HOW IT WORKS */
-  .how-section {
-    padding: 100px 48px;
-    background: linear-gradient(180deg, transparent, rgba(14,26,18,0.4), transparent);
-  }
-
-  .steps-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1px;
-    background: var(--border);
-    margin-top: 60px;
-    border: 1px solid var(--border);
-  }
-
-  .step {
-    background: var(--card);
-    padding: 40px 32px;
-    position: relative;
-    overflow: hidden;
-  }
-  .step::before {
-    content: attr(data-num);
-    position: absolute;
-    top: -10px;
-    right: 24px;
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 6rem;
-    color: rgba(184,255,53,0.04);
-    line-height: 1;
-    pointer-events: none;
-    letter-spacing: -0.05em;
-  }
-
-  .step-icon {
-    width: 44px;
-    height: 44px;
-    background: rgba(184,255,53,0.08);
-    border: 1px solid rgba(184,255,53,0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin-bottom: 20px;
-    color: var(--lime);
-  }
-
-  .step-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 800;
-    font-size: 1.2rem;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    letter-spacing: 0.02em;
-  }
-
-  .step-desc {
-    font-size: 0.85rem;
-    color: var(--muted);
-    line-height: 1.6;
-  }
-
-  /* FEATURED SECTION */
-  .featured-section {
-    padding: 100px 48px;
-  }
-
-  .featured-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 2px;
-    margin-top: 60px;
-  }
-
-  .featured-main {
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 60px;
-    position: relative;
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    min-height: 500px;
-  }
-
-  .featured-main-bg {
-    position: absolute;
-    inset: 0;
-    background:
-      radial-gradient(ellipse at 70% 30%, rgba(184,255,53,0.08) 0%, transparent 60%),
-      radial-gradient(ellipse at 20% 80%, rgba(0,229,255,0.05) 0%, transparent 50%);
-  }
-
-  .featured-jersey {
-    position: absolute;
-    right: 40px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 200px;
-    filter: drop-shadow(0 20px 50px rgba(184,255,53,0.25));
-    animation: kitFloat 5s ease-in-out infinite;
-  }
-
-  .featured-label {
-    font-family: var(--mono);
-    font-size: 0.65rem;
-    color: var(--lime);
-    letter-spacing: 0.15em;
-    text-transform: uppercase;
-    margin-bottom: 12px;
-    position: relative;
-  }
-
-  .featured-title {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 3rem;
-    text-transform: uppercase;
-    line-height: 0.9;
-    margin-bottom: 16px;
-    position: relative;
-  }
-
-  .featured-desc {
-    font-size: 0.85rem;
-    color: var(--muted);
-    line-height: 1.6;
-    max-width: 280px;
-    margin-bottom: 28px;
-    position: relative;
-  }
-
-  .featured-side {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-  }
-
-  .featured-side-card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    padding: 32px;
-    flex: 1;
-    display: flex;
-    gap: 20px;
-    align-items: center;
-    transition: all 0.3s;
-    cursor: none;
-  }
-  .featured-side-card:hover {
-    border-color: rgba(184,255,53,0.35);
-  }
-
-  .side-jersey {
-    width: 70px;
-    flex-shrink: 0;
-    filter: drop-shadow(0 6px 16px rgba(0,0,0,0.5));
-  }
-
-  .side-info { flex: 1; }
-  .side-name {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 800;
-    font-size: 1.15rem;
-    text-transform: uppercase;
-    margin-bottom: 4px;
-  }
-  .side-meta {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    color: var(--muted);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-  }
-
-  /* MODAL */
-  .modal-overlay {
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.85);
-    backdrop-filter: blur(8px);
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s;
-  }
-  .modal-overlay.open { opacity: 1; pointer-events: all; }
-
-  .modal {
-    background: var(--card);
-    border: 1px solid rgba(184,255,53,0.25);
-    max-width: 680px;
-    width: 90%;
-    padding: 48px;
-    position: relative;
-    transform: translateY(20px);
-    transition: transform 0.3s;
-  }
-  .modal-overlay.open .modal { transform: translateY(0); }
-
-  .modal-close {
-    position: absolute;
-    top: 20px;
-    right: 20px;
-    background: none;
-    border: 1px solid var(--border);
-    color: var(--muted);
-    width: 32px;
-    height: 32px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: none;
-    transition: all 0.2s;
-    font-size: 1.2rem;
-  }
-  .modal-close:hover { border-color: var(--red); color: var(--red); }
-
-  .modal-header { display: flex; gap: 24px; align-items: center; margin-bottom: 32px; }
-  .modal-jersey { width: 80px; filter: drop-shadow(0 8px 20px rgba(0,0,0,0.5)); }
-  .modal-kit-name {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 2rem;
-    text-transform: uppercase;
-    line-height: 1;
-    margin-bottom: 6px;
-  }
-  .modal-kit-meta { font-family: var(--mono); font-size: 0.65rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-
-  .modal-files {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-bottom: 28px;
-  }
-
-  .file-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 12px 16px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid var(--border);
-    transition: border-color 0.2s;
-  }
-  .file-row:hover { border-color: rgba(184,255,53,0.3); }
-
-  .file-info { display: flex; align-items: center; gap: 10px; }
-  .file-icon {
-    width: 28px; height: 28px;
-    background: rgba(184,255,53,0.1);
-    border: 1px solid rgba(184,255,53,0.2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-family: var(--mono);
-    font-size: 0.55rem;
-    color: var(--lime);
-    letter-spacing: 0.04em;
-    font-weight: bold;
-  }
-  .file-name { font-size: 0.82rem; color: var(--text); }
-  .file-size { font-family: var(--mono); font-size: 0.6rem; color: var(--muted); }
-  .file-dl {
-    font-family: var(--mono);
-    font-size: 0.62rem;
-    color: var(--lime);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    background: none;
-    border: 1px solid rgba(184,255,53,0.3);
-    padding: 5px 12px;
-    cursor: none;
-    transition: all 0.2s;
-  }
-  .file-dl:hover { background: var(--lime); color: var(--pitch); }
-
-  .modal-instructions {
-    background: rgba(184,255,53,0.04);
-    border-left: 2px solid var(--lime);
-    padding: 16px 20px;
-    margin-bottom: 24px;
-  }
-  .modal-instructions h4 {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 700;
-    font-size: 0.85rem;
-    text-transform: uppercase;
-    letter-spacing: 0.1em;
-    color: var(--lime);
-    margin-bottom: 8px;
-  }
-  .modal-instructions ul {
-    list-style: none;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-  }
-  .modal-instructions li {
-    font-size: 0.78rem;
-    color: var(--muted);
-    display: flex;
-    align-items: flex-start;
-    gap: 8px;
-  }
-  .modal-instructions li::before { content: '→'; color: var(--lime); flex-shrink: 0; }
-
-  /* FOOTER */
-  footer {
-    border-top: 1px solid var(--border);
-    padding: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-top: 80px;
-    position: relative;
-    z-index: 5;
-  }
-  .footer-logo {
-    font-family: 'Barlow Condensed', sans-serif;
-    font-weight: 900;
-    font-size: 1.3rem;
-    color: var(--lime);
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-  }
-  .footer-logo span { color: var(--muted); }
-  .footer-text { font-family: var(--mono); font-size: 0.62rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.08em; }
-
-  /* ANIMATIONS */
-  @keyframes fadeInUp {
-    from { opacity: 0; transform: translateY(30px); }
-    to { opacity: 1; transform: translateY(0); }
-  }
-
-  .hero-tag, .hero-title, .hero-sub, .hero-ctas {
-    animation: fadeInUp 0.8s ease both;
-  }
-  .hero-tag { animation-delay: 0.1s; }
-  .hero-title { animation-delay: 0.25s; }
-  .hero-sub { animation-delay: 0.4s; }
-  .hero-ctas { animation-delay: 0.55s; }
-
-  /* SCROLLBAR */
-  ::-webkit-scrollbar { width: 4px; }
-  ::-webkit-scrollbar-track { background: var(--pitch); }
-  ::-webkit-scrollbar-thumb { background: var(--lime); }
-
-  @media (max-width: 768px) {
-    nav { padding: 16px 20px; }
-    .nav-links { display: none; }
-    .hero { padding: 0 20px 60px; }
-    .hero-kit-preview { display: none; }
-    .hero-stats { display: none; }
-    .kits-section, .how-section, .featured-section { padding: 60px 20px; }
-    .kits-header { flex-direction: column; align-items: flex-start; gap: 20px; }
-    .steps-grid { grid-template-columns: 1fr 1fr; }
-    .featured-grid { grid-template-columns: 1fr; }
-    footer { flex-direction: column; gap: 16px; text-align: center; padding: 32px 20px; }
+  @media (max-width:900px) {
+    nav { padding:16px 20px; }
+    .studio { padding:60px 20px; }
+    .studio-inner { grid-template-columns:1fr; gap:40px; }
+    .preview-panel { position:static; }
+    .how-section { padding:60px 20px; }
+    .steps-grid { grid-template-columns:1fr 1fr; }
+    footer { flex-direction:column; gap:12px; text-align:center; padding:28px 20px; }
   }
 </style>
 </head>
@@ -938,450 +168,512 @@
 <div class="cursor" id="cursor"></div>
 <div class="cursor-ring" id="cursorRing"></div>
 
-<!-- NAV -->
 <nav>
-  <div class="nav-logo">VRFS <span>KIT STUDIO</span></div>
-  <ul class="nav-links">
-    <li><a href="#kits">Kits</a></li>
-    <li><a href="#how">How To Apply</a></li>
-    <li><a href="#featured">Featured</a></li>
-  </ul>
-  <div class="nav-badge">Season 2025</div>
+  <div class="nav-logo">VRFS <span>Kit Studio</span></div>
+  <div class="nav-badge">Season 25/26</div>
 </nav>
 
 <!-- HERO -->
 <section class="hero">
   <div class="hero-bg"></div>
-  <div class="hero-pitch-lines"></div>
-
-  <!-- Floating hero jersey -->
-  <div class="hero-kit-preview">
-    <svg class="kit-svg-hero" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Jersey body -->
-      <path d="M60 30 L20 70 L40 80 L35 220 L165 220 L160 80 L180 70 L140 30 Q120 20 100 22 Q80 20 60 30Z" fill="#1a2e1a"/>
-      <path d="M60 30 Q80 20 100 22 Q120 20 140 30 L130 60 Q100 75 70 60Z" fill="#b8ff35" opacity="0.9"/>
-      <!-- Sleeve highlights -->
-      <path d="M20 70 L40 80 L35 110 L20 100Z" fill="#b8ff35" opacity="0.15"/>
-      <path d="M180 70 L160 80 L165 110 L180 100Z" fill="#b8ff35" opacity="0.15"/>
-      <!-- Number -->
-      <text x="100" y="160" font-family="Barlow Condensed" font-weight="900" font-size="52" fill="rgba(184,255,53,0.6)" text-anchor="middle">7</text>
-      <!-- Collar -->
-      <path d="M85 32 Q100 42 115 32 Q110 50 100 52 Q90 50 85 32Z" fill="#0a0d0f"/>
-      <!-- Chest stripe -->
-      <rect x="35" y="120" width="130" height="3" fill="rgba(184,255,53,0.12)" rx="1"/>
-      <!-- Badge area -->
-      <circle cx="70" cy="90" r="12" fill="rgba(184,255,53,0.08)" stroke="rgba(184,255,53,0.3)" stroke-width="1"/>
-      <text x="70" y="95" font-family="Barlow Condensed" font-weight="900" font-size="8" fill="#b8ff35" text-anchor="middle">VR</text>
-    </svg>
-  </div>
-
-  <div>
-    <div class="hero-tag">Official Kit Hub — VRFS Community</div>
-    <h1 class="hero-title">
-      KIT<br>
-      <span class="italic">STUDIO</span><br>
-      <span class="accent">VRFS</span>
-    </h1>
-    <p class="hero-sub">Download professional-grade PSD kit templates. Apply your team colours, badge, and sponsor in minutes. Match-ready kits for every squad in the league.</p>
-    <div class="hero-ctas">
-      <button class="btn-primary" onclick="document.getElementById('kits').scrollIntoView({behavior:'smooth'})">Browse All Kits</button>
-      <button class="btn-secondary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How To Apply →</button>
-    </div>
-  </div>
-
-  <div class="hero-stats">
-    <div class="stat-item">
-      <div class="stat-num">47</div>
-      <div class="stat-label">Kit Templates</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num">1.2K</div>
-      <div class="stat-label">Downloads</div>
-    </div>
-    <div class="stat-item">
-      <div class="stat-num">Free</div>
-      <div class="stat-label">Always</div>
-    </div>
+  <div class="hero-grid"></div>
+  <div class="hero-tag">Official Kit Download Hub — VRFS Community</div>
+  <h1 class="hero-title">Build Your<br><span class="accent">Team Kit</span></h1>
+  <p class="hero-sub" style="position:relative">Preview your colours live on the kit template, then download the real PSD and apply them in Photoshop. Free, always.</p>
+  <div class="hero-ctas">
+    <button class="btn-primary" onclick="document.getElementById('studio').scrollIntoView({behavior:'smooth'})">Customise Kit →</button>
+    <button class="btn-secondary" onclick="document.getElementById('how').scrollIntoView({behavior:'smooth'})">How To Apply</button>
   </div>
 </section>
 
-<!-- MARQUEE -->
 <div class="marquee-bar">
-  <div class="marquee-track" id="marqueeTrack">
-    <div class="marquee-item">Home Kits</div>
-    <div class="marquee-item">Away Kits</div>
-    <div class="marquee-item">GK Kits</div>
-    <div class="marquee-item">Training Kits</div>
-    <div class="marquee-item">Cup Special</div>
-    <div class="marquee-item">Classic Templates</div>
-    <div class="marquee-item">Modern Templates</div>
-    <div class="marquee-item">Free PSD Downloads</div>
-    <div class="marquee-item">Home Kits</div>
-    <div class="marquee-item">Away Kits</div>
-    <div class="marquee-item">GK Kits</div>
-    <div class="marquee-item">Training Kits</div>
-    <div class="marquee-item">Cup Special</div>
-    <div class="marquee-item">Classic Templates</div>
-    <div class="marquee-item">Modern Templates</div>
-    <div class="marquee-item">Free PSD Downloads</div>
+  <div class="marquee-track" id="mt">
+    <div class="marquee-item">Home Kit</div><div class="marquee-item">PSD Template</div><div class="marquee-item">Free Download</div><div class="marquee-item">Fully Layered</div><div class="marquee-item">1000×1000px</div><div class="marquee-item">Editable Colours</div><div class="marquee-item">Smart Objects</div><div class="marquee-item">VRFS Official</div>
+    <div class="marquee-item">Home Kit</div><div class="marquee-item">PSD Template</div><div class="marquee-item">Free Download</div><div class="marquee-item">Fully Layered</div><div class="marquee-item">1000×1000px</div><div class="marquee-item">Editable Colours</div><div class="marquee-item">Smart Objects</div><div class="marquee-item">VRFS Official</div>
   </div>
 </div>
 
-<!-- KITS SECTION -->
-<section class="kits-section" id="kits">
-  <div class="kits-header">
-    <div>
-      <div class="section-label">Kit Library</div>
-      <h2 class="section-title">Choose Your<br><span style="color:var(--lime)">Template</span></h2>
-    </div>
-    <div class="filter-tabs">
-      <button class="filter-tab active" onclick="filterKits('all', this)">All</button>
-      <button class="filter-tab" onclick="filterKits('home', this)">Home</button>
-      <button class="filter-tab" onclick="filterKits('away', this)">Away</button>
-      <button class="filter-tab" onclick="filterKits('gk', this)">GK</button>
-    </div>
-  </div>
+<!-- STUDIO -->
+<section class="studio" id="studio">
+  <div class="studio-inner">
 
-  <div class="kits-grid" id="kitsGrid"></div>
+    <!-- LEFT: JERSEY PREVIEW -->
+    <div class="preview-panel">
+      <div class="preview-label">Live Preview</div>
+      <div class="jersey-stage">
+        <div class="stage-corner tl"></div>
+        <div class="stage-corner tr"></div>
+        <div class="stage-corner bl"></div>
+        <div class="stage-corner br"></div>
+        <canvas id="jerseyCanvas" width="300" height="360"></canvas>
+      </div>
+      <div class="preview-meta">
+        <div class="meta-item"><div class="meta-val">1000×1000</div><div class="meta-key">PSD Resolution</div></div>
+        <div class="meta-item"><div class="meta-val">RGB</div><div class="meta-key">Colour Mode</div></div>
+        <div class="meta-item"><div class="meta-val">2.1 MB</div><div class="meta-key">File Size</div></div>
+        <div class="meta-item"><div class="meta-val">Layered</div><div class="meta-key">PSD Format</div></div>
+      </div>
+    </div>
+
+    <!-- RIGHT: CONTROLS -->
+    <div class="controls-panel">
+      <div class="controls-label">Colour Customiser</div>
+
+      <!-- COLOUR PRESETS -->
+      <div class="control-group">
+        <div class="control-title">Quick Presets</div>
+        <div class="preset-swatches" id="presets"></div>
+      </div>
+
+      <!-- PRIMARY -->
+      <div class="control-group">
+        <div class="control-title">Kit Colours</div>
+
+        <div class="color-row" id="primaryRow">
+          <div class="color-swatch-wrap">
+            <div class="color-swatch" id="primarySwatch"></div>
+            <input type="color" id="primaryPicker" value="#1a2e1a">
+          </div>
+          <div class="color-info">
+            <div class="color-name">Primary</div>
+            <div class="color-hex" id="primaryHex">#1A2E1A</div>
+          </div>
+          <button class="color-edit-btn" onclick="document.getElementById('primaryPicker').click()">Edit</button>
+        </div>
+
+        <div class="color-row" id="secondaryRow">
+          <div class="color-swatch-wrap">
+            <div class="color-swatch" id="secondarySwatch"></div>
+            <input type="color" id="secondaryPicker" value="#b8ff35">
+          </div>
+          <div class="color-info">
+            <div class="color-name">Secondary</div>
+            <div class="color-hex" id="secondaryHex">#B8FF35</div>
+          </div>
+          <button class="color-edit-btn" onclick="document.getElementById('secondaryPicker').click()">Edit</button>
+        </div>
+
+        <div class="color-row" id="accentRow">
+          <div class="color-swatch-wrap">
+            <div class="color-swatch" id="accentSwatch"></div>
+            <input type="color" id="accentPicker" value="#ffffff">
+          </div>
+          <div class="color-info">
+            <div class="color-name">Accent / Number</div>
+            <div class="color-hex" id="accentHex">#FFFFFF</div>
+          </div>
+          <button class="color-edit-btn" onclick="document.getElementById('accentPicker').click()">Edit</button>
+        </div>
+      </div>
+
+      <!-- TEAM INFO -->
+      <div class="control-group">
+        <div class="control-title">Team Info</div>
+        <div class="input-row">
+          <input type="text" class="input-field" id="teamName" placeholder="Team Name" maxlength="18" oninput="redraw()">
+          <input type="text" class="input-field" id="kitNumber" placeholder="#7" maxlength="2" oninput="redraw()">
+        </div>
+        <input type="text" class="input-field" id="playerName" placeholder="Player Name" maxlength="16" oninput="redraw()" style="margin-bottom:8px">
+      </div>
+
+      <!-- PATTERN -->
+      <div class="control-group">
+        <div class="control-title">Collar / Panel Style</div>
+        <div class="pattern-grid">
+          <button class="pattern-btn active" id="pat-solid" onclick="setPattern('solid',this)">Solid</button>
+          <button class="pattern-btn" id="pat-stripe" onclick="setPattern('stripe',this)">Stripes</button>
+          <button class="pattern-btn" id="pat-halves" onclick="setPattern('halves',this)">Halves</button>
+          <button class="pattern-btn" id="pat-sash" onclick="setPattern('sash',this)">Sash</button>
+          <button class="pattern-btn" id="pat-thirds" onclick="setPattern('thirds',this)">Thirds</button>
+          <button class="pattern-btn" id="pat-hoop" onclick="setPattern('hoop',this)">Hoops</button>
+        </div>
+      </div>
+
+      <!-- DOWNLOAD -->
+      <div class="download-section">
+        <div class="dl-header">↓ Download Kit PSD</div>
+        <div class="dl-sub">Apply your colours in Photoshop after downloading</div>
+        <div class="dl-file-row">
+          <div class="dl-file-info">
+            <div class="dl-file-icon">PSD</div>
+            <div>
+              <div class="dl-file-name">Basic_Front.psd</div>
+              <div class="dl-file-size">2.1 MB · Layered · RGB · 1000×1000px</div>
+            </div>
+          </div>
+          <a class="btn-dl" href="Basic_Front.psd" download="VRFS_Basic_Front.psd">↓ PSD</a>
+        </div>
+        <div style="margin-top:12px;padding:12px 14px;background:rgba(184,255,53,.04);border-left:2px solid var(--lime)">
+          <div style="font-family:var(--mono);font-size:.6rem;color:var(--lime);text-transform:uppercase;letter-spacing:.08em;margin-bottom:6px">Colour Reference from your preview</div>
+          <div style="font-family:var(--mono);font-size:.65rem;color:var(--muted)" id="colourRef">Primary: #1A2E1A · Secondary: #B8FF35 · Accent: #FFFFFF</div>
+        </div>
+      </div>
+    </div>
+
+  </div>
 </section>
 
-<!-- HOW IT WORKS -->
+<!-- HOW TO APPLY -->
 <section class="how-section" id="how">
-  <div class="section-label">Application Guide</div>
-  <h2 class="section-title">How To Apply<br><span style="color:var(--lime)">Your Kit</span></h2>
-
-  <div class="steps-grid">
-    <div class="step" data-num="01">
-      <div class="step-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/>
-        </svg>
-      </div>
-      <div class="step-title">Download PSD</div>
-      <div class="step-desc">Pick your template style — home, away, or GK. Click the download button and save the layered PSD file to your computer.</div>
-    </div>
-    <div class="step" data-num="02">
-      <div class="step-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
-        </svg>
-      </div>
-      <div class="step-title">Open in Photoshop</div>
-      <div class="step-desc">Open the PSD in Adobe Photoshop or a free alternative like Photopea. All layers are clearly labelled and grouped.</div>
-    </div>
-    <div class="step" data-num="03">
-      <div class="step-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/>
-        </svg>
-      </div>
-      <div class="step-title">Apply Your Colours</div>
-      <div class="step-desc">Use the Colour Overlay layers to change primary and secondary colours. Drop in your team badge in the designated smart object layer.</div>
-    </div>
-    <div class="step" data-num="04">
-      <div class="step-icon">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81a19.79 19.79 0 01-3.07-8.63A2 2 0 012 0h3a2 2 0 012 1.72c.127.96.361 1.903.7 2.81a2 2 0 01-.45 2.11L6.91 7.91"/>
-        </svg>
-      </div>
-      <div class="step-title">Export &amp; Submit</div>
-      <div class="step-desc">Export as PNG or JPG at 1000×1000px. Submit to your league admin via the VRFS Discord or upload directly in game.</div>
-    </div>
-  </div>
-</section>
-
-<!-- FEATURED -->
-<section class="featured-section" id="featured">
-  <div class="section-label">Staff Picks</div>
-  <h2 class="section-title">Featured<br><span style="color:var(--lime)">This Week</span></h2>
-
-  <div class="featured-grid">
-    <!-- Main featured card -->
-    <div class="featured-main">
-      <div class="featured-main-bg"></div>
-      <svg class="featured-jersey" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <path d="M60 30 L20 70 L40 80 L35 220 L165 220 L160 80 L180 70 L140 30 Q120 20 100 22 Q80 20 60 30Z" fill="#0d0d2b"/>
-        <path d="M60 30 Q80 20 100 22 Q120 20 140 30 L130 60 Q100 75 70 60Z" fill="#00e5ff" opacity="0.9"/>
-        <path d="M20 70 L40 80 L35 110 L20 100Z" fill="#00e5ff" opacity="0.2"/>
-        <path d="M180 70 L160 80 L165 110 L180 100Z" fill="#00e5ff" opacity="0.2"/>
-        <text x="100" y="160" font-family="Barlow Condensed" font-weight="900" font-size="52" fill="rgba(0,229,255,0.5)" text-anchor="middle">11</text>
-        <path d="M85 32 Q100 42 115 32 Q110 50 100 52 Q90 50 85 32Z" fill="#0a0d0f"/>
-        <path d="M35 115 L165 115 L165 120 L35 120Z" fill="rgba(0,229,255,0.15)"/>
-        <circle cx="70" cy="90" r="12" fill="rgba(0,229,255,0.08)" stroke="rgba(0,229,255,0.3)" stroke-width="1"/>
-        <text x="70" y="95" font-family="Barlow Condensed" font-weight="900" font-size="8" fill="#00e5ff" text-anchor="middle">VR</text>
-      </svg>
-      <div class="featured-label" style="position:relative">✦ Staff Pick — This Week</div>
-      <div class="featured-title" style="position:relative">Midnight<br>Away <span style="color:var(--cyan)">V2</span></div>
-      <div class="featured-desc" style="position:relative">Our most popular away template now updated with improved layer organisation and two new pattern variants. Clean, minimal, versatile.</div>
-      <button class="btn-primary" style="position:relative;align-self:flex-start" onclick="openModal('midnight')">Download PSD Free</button>
-    </div>
-
-    <!-- Side cards -->
-    <div class="featured-side">
-      <div class="featured-side-card" onclick="openModal('carbon')">
-        <svg class="side-jersey" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M60 30 L20 70 L40 80 L35 220 L165 220 L160 80 L180 70 L140 30 Q120 20 100 22 Q80 20 60 30Z" fill="#1a1a1a"/>
-          <path d="M60 30 Q80 20 100 22 Q120 20 140 30 L130 60 Q100 75 70 60Z" fill="#333"/>
-          <path d="M85 32 Q100 42 115 32 Q110 50 100 52 Q90 50 85 32Z" fill="#0a0d0f"/>
-          <text x="100" y="160" font-family="Barlow Condensed" font-weight="900" font-size="52" fill="rgba(255,255,255,0.15)" text-anchor="middle">8</text>
-        </svg>
-        <div class="side-info">
-          <div class="side-name">Carbon Black Home</div>
-          <div class="side-meta">Home · Classic Style · 2025</div>
-          <div class="kit-dl-info" style="margin-top:8px"><span class="dl-dot"></span>PSD + PNG included</div>
+  <div class="how-inner">
+    <div class="section-label">Application Guide</div>
+    <h2 class="section-title">How To Apply<br><span style="color:var(--lime)">Your Kit</span></h2>
+    <div class="steps-grid">
+      <div class="step" data-num="01">
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2">
-          <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
+        <div class="step-title">Download PSD</div>
+        <div class="step-desc">Hit the Download button above. Save <strong>Basic_Front.psd</strong> to your computer. Note your colour hex codes from the reference box.</div>
       </div>
-
-      <div class="featured-side-card" onclick="openModal('flame')">
-        <svg class="side-jersey" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M60 30 L20 70 L40 80 L35 220 L165 220 L160 80 L180 70 L140 30 Q120 20 100 22 Q80 20 60 30Z" fill="#2d0a0a"/>
-          <path d="M60 30 Q80 20 100 22 Q120 20 140 30 L130 60 Q100 75 70 60Z" fill="#ff2d55" opacity="0.9"/>
-          <path d="M85 32 Q100 42 115 32 Q110 50 100 52 Q90 50 85 32Z" fill="#0a0d0f"/>
-          <text x="100" y="160" font-family="Barlow Condensed" font-weight="900" font-size="52" fill="rgba(255,45,85,0.4)" text-anchor="middle">9</text>
-        </svg>
-        <div class="side-info">
-          <div class="side-name">Red Flame Away</div>
-          <div class="side-meta">Away · Aggressive · 2025</div>
-          <div class="kit-dl-info" style="margin-top:8px"><span class="dl-dot"></span>PSD + PNG included</div>
+      <div class="step" data-num="02">
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2">
-          <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
+        <div class="step-title">Open in Photoshop</div>
+        <div class="step-desc">Open the PSD in Adobe Photoshop or the free browser tool <strong>Photopea.com</strong>. All layers are clearly labelled.</div>
       </div>
-
-      <div class="featured-side-card" onclick="openModal('gk')">
-        <svg class="side-jersey" viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M60 30 L20 70 L40 80 L35 220 L165 220 L160 80 L180 70 L140 30 Q120 20 100 22 Q80 20 60 30Z" fill="#1a1200"/>
-          <path d="M60 30 Q80 20 100 22 Q120 20 140 30 L130 60 Q100 75 70 60Z" fill="#ffd700" opacity="0.9"/>
-          <path d="M85 32 Q100 42 115 32 Q110 50 100 52 Q90 50 85 32Z" fill="#0a0d0f"/>
-          <text x="100" y="160" font-family="Barlow Condensed" font-weight="900" font-size="52" fill="rgba(255,215,0,0.35)" text-anchor="middle">1</text>
-        </svg>
-        <div class="side-info">
-          <div class="side-name">Gold Standard GK</div>
-          <div class="side-meta">Goalkeeper · Bold · 2025</div>
-          <div class="kit-dl-info" style="margin-top:8px"><span class="dl-dot"></span>PSD + PNG included</div>
+      <div class="step" data-num="03">
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.07 4.93a10 10 0 010 14.14M4.93 4.93a10 10 0 000 14.14"/></svg>
         </div>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="var(--muted)" stroke-width="2">
-          <path d="M5 12h14M12 5l7 7-7 7"/>
-        </svg>
+        <div class="step-title">Apply Colours</div>
+        <div class="step-desc">Use the Colour Overlay layers to apply your hex codes. Double-click the colour layer icon to open the colour picker and paste your hex.</div>
+      </div>
+      <div class="step" data-num="04">
+        <div class="step-icon">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.92v3a2 2 0 01-2.18 2 19.79 19.79 0 01-8.63-3.07A19.5 19.5 0 013.07 8.81 19.79 19.79 0 01-0 .18 2 2 0 012 0h3"/></svg>
+        </div>
+        <div class="step-title">Export &amp; Submit</div>
+        <div class="step-desc">File → Export As PNG at 1000×1000px. Submit to your VRFS league admin via Discord or upload directly in-game.</div>
       </div>
     </div>
   </div>
 </section>
 
-<!-- FOOTER -->
 <footer>
   <div class="footer-logo">VRFS <span>Kit Studio</span></div>
-  <div class="footer-text">© 2025 VRFS Community — All templates free to use within the league</div>
+  <div class="footer-text">Free to use within the VRFS community · Season 25/26</div>
 </footer>
-
-<!-- MODAL -->
-<div class="modal-overlay" id="modalOverlay" onclick="closeModalCheck(event)">
-  <div class="modal">
-    <button class="modal-close" onclick="closeModal()">✕</button>
-
-    <div class="modal-header">
-      <div id="modalJersey"></div>
-      <div>
-        <div class="modal-kit-name" id="modalKitName">Kit Name</div>
-        <div class="modal-kit-meta" id="modalKitMeta">Type · Style · Season</div>
-      </div>
-    </div>
-
-    <div class="modal-files" id="modalFiles"></div>
-
-    <div class="modal-instructions">
-      <h4>Quick Apply Guide</h4>
-      <ul>
-        <li>Open PSD in Photoshop or Photopea (free browser tool)</li>
-        <li>Expand the COLOURS group → double-click Colour Overlay to change team colours</li>
-        <li>Open the BADGE smart object → paste your team logo → Save</li>
-        <li>Type your player number and name in the NUMBER & NAME group</li>
-        <li>File → Export → Export As PNG · 1000×1000px recommended</li>
-      </ul>
-    </div>
-
-    <button class="btn-primary" style="width:100%" id="modalDownloadAll">
-      ↓ Download All Files (.zip)
-    </button>
-  </div>
-</div>
 
 <script>
 // CURSOR
-const cursor = document.getElementById('cursor');
-const ring = document.getElementById('cursorRing');
-let mx = 0, my = 0, rx = 0, ry = 0;
-
-document.addEventListener('mousemove', e => {
-  mx = e.clientX; my = e.clientY;
-  cursor.style.left = mx + 'px';
-  cursor.style.top = my + 'px';
+const cur = document.getElementById('cursor'), ring = document.getElementById('cursorRing');
+let mx=0,my=0,rx=0,ry=0;
+document.addEventListener('mousemove',e=>{mx=e.clientX;my=e.clientY;cur.style.left=mx+'px';cur.style.top=my+'px';});
+(function anim(){rx+=(mx-rx)*.12;ry+=(my-ry)*.12;ring.style.left=rx+'px';ring.style.top=ry+'px';requestAnimationFrame(anim);})();
+document.querySelectorAll('button,a,input,.color-row').forEach(el=>{
+  el.addEventListener('mouseenter',()=>{cur.style.width='20px';cur.style.height='20px';ring.style.width='56px';ring.style.height='56px';});
+  el.addEventListener('mouseleave',()=>{cur.style.width='12px';cur.style.height='12px';ring.style.width='36px';ring.style.height='36px';});
 });
 
-function animateRing() {
-  rx += (mx - rx) * 0.12;
-  ry += (my - ry) *.12;
-  ring.style.left = rx + 'px';
-  ring.style.top = ry + 'px';
-  requestAnimationFrame(animateRing);
-}
-animateRing();
-
-document.querySelectorAll('button, a, .kit-card, .featured-side-card').forEach(el => {
-  el.addEventListener('mouseenter', () => {
-    cursor.style.width = '20px';
-    cursor.style.height = '20px';
-    ring.style.width = '56px';
-    ring.style.height = '56px';
-  });
-  el.addEventListener('mouseleave', () => {
-    cursor.style.width = '12px';
-    cursor.style.height = '12px';
-    ring.style.width = '36px';
-    ring.style.height = '36px';
-  });
-});
-
-// KIT DATA
-const kitsData = [
-  { id:'pitch-white', name:'Pitch White', type:'home', style:'Minimal', num:'10', primary:'#f0f0f0', secondary:'#1a2e1a', accent:'#b8ff35', badge:'NEW', season:'25/26' },
-  { id:'forest-home', name:'Forest Home', type:'home', style:'Classic', num:'4', primary:'#1a2e1a', secondary:'#b8ff35', accent:'#0a0d0f', badge:'POP', season:'25/26' },
-  { id:'night-sky', name:'Night Sky', type:'away', style:'Modern', num:'7', primary:'#0d0d2b', secondary:'#00e5ff', accent:'#fff', badge:'HOT', season:'25/26' },
-  { id:'bone-away', name:'Bone Away', type:'away', style:'Retro', num:'6', primary:'#f5f0e8', secondary:'#2d1a0a', accent:'#ff9900', badge:'', season:'25/26' },
-  { id:'obsidian', name:'Obsidian GK', type:'gk', style:'Aggressive', num:'1', primary:'#0a0a0a', secondary:'#ffd700', accent:'#ff2d55', badge:'GK', season:'25/26' },
-  { id:'scarlet', name:'Scarlet Strike', type:'away', style:'Bold', num:'9', primary:'#2d0a0a', secondary:'#ff2d55', accent:'#fff', badge:'', season:'25/26' },
-  { id:'arctic', name:'Arctic Away', type:'away', style:'Clean', num:'3', primary:'#e8f4f8', secondary:'#0066cc', accent:'#fff', badge:'', season:'25/26' },
-  { id:'storm-gk', name:'Storm GK', type:'gk', style:'Dynamic', num:'1', primary:'#0a1520', secondary:'#00e5ff', accent:'#b8ff35', badge:'GK', season:'25/26' },
-  { id:'classic-stp', name:'Classic Stripe', type:'home', style:'Heritage', num:'5', primary:'#fff', secondary:'#003399', accent:'#cc0000', badge:'', season:'25/26' },
+// PRESETS
+const PRESETS = [
+  {p:'#0d1b3e',s:'#ffd700',a:'#ffffff',name:'Royal Gold'},
+  {p:'#1a0a0a',s:'#ff2d55',a:'#ffffff',name:'Red Force'},
+  {p:'#0a1a2e',s:'#00e5ff',a:'#ffffff',name:'Ice Blue'},
+  {p:'#1a2e1a',s:'#b8ff35',a:'#ffffff',name:'Forest Lime'},
+  {p:'#1a1a1a',s:'#aaaaaa',a:'#ffffff',name:'Steel'},
+  {p:'#2e1a00',s:'#ff6600',a:'#ffffff',name:'Amber'},
+  {p:'#ffffff',s:'#003399',a:'#cc0000',name:'Classic'},
+  {p:'#4a0080',s:'#ffcc00',a:'#ffffff',name:'Thunder'},
 ];
 
-function makeJerseySVG(primary, secondary, accent, num, small = false) {
-  const size = small ? 'width="70"' : 'width="130"';
-  return `<svg class="kit-jersey" ${size} viewBox="0 0 200 240" fill="none" xmlns="http://www.w3.org/2000/svg">
-    <path d="M60 30 L20 70 L40 80 L35 220 L165 220 L160 80 L180 70 L140 30 Q120 20 100 22 Q80 20 60 30Z" fill="${primary}"/>
-    <path d="M60 30 Q80 20 100 22 Q120 20 140 30 L130 60 Q100 75 70 60Z" fill="${secondary}" opacity="0.92"/>
-    <path d="M20 70 L40 80 L35 110 L20 100Z" fill="${secondary}" opacity="0.18"/>
-    <path d="M180 70 L160 80 L165 110 L180 100Z" fill="${secondary}" opacity="0.18"/>
-    <text x="100" y="160" font-family="Barlow Condensed" font-weight="900" font-size="52" fill="${accent}40" text-anchor="middle">${num}</text>
-    <path d="M85 32 Q100 42 115 32 Q110 50 100 52 Q90 50 85 32Z" fill="#0a0d0f"/>
-    <circle cx="70" cy="90" r="12" fill="${secondary}18" stroke="${secondary}40" stroke-width="1"/>
-    <text x="70" y="95" font-family="Barlow Condensed" font-weight="900" font-size="8" fill="${secondary}" text-anchor="middle">VR</text>
-  </svg>`;
-}
-
-function renderKits(filter = 'all') {
-  const grid = document.getElementById('kitsGrid');
-  grid.innerHTML = '';
-  const filtered = filter === 'all' ? kitsData : kitsData.filter(k => k.type === filter);
-  filtered.forEach(kit => {
-    const card = document.createElement('div');
-    card.className = 'kit-card';
-    card.innerHTML = `
-      <div class="kit-card-image">
-        ${makeJerseySVG(kit.primary, kit.secondary, kit.accent, kit.num)}
-        ${kit.badge ? `<div class="kit-badge">${kit.badge}</div>` : ''}
-        <div class="kit-season">${kit.season}</div>
-      </div>
-      <div class="kit-card-body">
-        <div class="kit-name">${kit.name}</div>
-        <div class="kit-meta">${kit.type.toUpperCase()} · ${kit.style}</div>
-        <div class="kit-colors">
-          <span class="color-dot" style="background:${kit.primary}"></span>
-          <span class="color-dot" style="background:${kit.secondary}"></span>
-          <span class="color-dot" style="background:${kit.accent}"></span>
-          <span class="color-label">Editable</span>
-        </div>
-        <div class="kit-actions">
-          <button class="btn-download" onclick="openModal('${kit.id}')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3"/></svg>
-            Download PSD
-          </button>
-          <button class="btn-preview" onclick="openModal('${kit.id}')">Info</button>
-        </div>
-        <div class="kit-dl-info">
-          <span class="dl-dot"></span>
-          PSD + PNG + AI included · Free
-        </div>
-      </div>
-    `;
-    grid.appendChild(card);
-  });
-}
-
-function filterKits(type, btn) {
-  document.querySelectorAll('.filter-tab').forEach(t => t.classList.remove('active'));
-  btn.classList.add('active');
-  renderKits(type);
-}
-
-renderKits();
-
-// MODAL
-function openModal(id) {
-  const kit = kitsData.find(k => k.id === id) || {
-    id, name: id.charAt(0).toUpperCase() + id.slice(1).replace(/-/g,' '),
-    type:'home', style:'Modern', num:'7',
-    primary:'#1a2e1a', secondary:'#b8ff35', accent:'#fff', season:'25/26'
+const presetsEl = document.getElementById('presets');
+PRESETS.forEach((pr,i) => {
+  const btn = document.createElement('button');
+  btn.className = 'preset' + (i===3?' active':'');
+  btn.title = pr.name;
+  btn.innerHTML = `<svg class="preset-split" viewBox="0 0 36 36"><rect width="18" height="36" fill="${pr.p}"/><rect x="18" width="18" height="36" fill="${pr.s}"/></svg>`;
+  btn.onclick = () => {
+    document.querySelectorAll('.preset').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById('primaryPicker').value = pr.p;
+    document.getElementById('secondaryPicker').value = pr.s;
+    document.getElementById('accentPicker').value = pr.a;
+    syncColors();
   };
+  presetsEl.appendChild(btn);
+});
 
-  document.getElementById('modalKitName').textContent = kit.name;
-  document.getElementById('modalKitMeta').textContent = `${kit.type.toUpperCase()} Kit · ${kit.style} · ${kit.season || '25/26'}`;
-  document.getElementById('modalJersey').innerHTML = makeJerseySVG(kit.primary, kit.secondary, kit.accent, kit.num);
-  document.getElementById('modalJersey').querySelector('svg').setAttribute('width','80');
+// STATE
+let primary='#1a2e1a', secondary='#b8ff35', accent='#ffffff', pattern='solid';
 
-  const files = [
-    { name: kit.name + '_Kit.psd', size: '48.2 MB', type: 'PSD' },
-    { name: kit.name + '_Preview.png', size: '3.1 MB', type: 'PNG' },
-    { name: kit.name + '_Template.ai', size: '12.4 MB', type: 'AI' },
-    { name: 'Application_Guide.pdf', size: '1.8 MB', type: 'PDF' },
-  ];
-
-  document.getElementById('modalFiles').innerHTML = files.map(f => `
-    <div class="file-row">
-      <div class="file-info">
-        <div class="file-icon">${f.type}</div>
-        <div>
-          <div class="file-name">${f.name}</div>
-          <div class="file-size">${f.size}</div>
-        </div>
-      </div>
-      <button class="file-dl" onclick="simulateDownload('${f.name}')">↓ Get</button>
-    </div>
-  `).join('');
-
-  document.getElementById('modalDownloadAll').onclick = () => simulateDownload(kit.name + '_Full_Pack.zip');
-  document.getElementById('modalOverlay').classList.add('open');
+function hexToRgb(hex){
+  hex=hex.replace('#','');
+  if(hex.length===3)hex=hex.split('').map(c=>c+c).join('');
+  const n=parseInt(hex,16);
+  return[n>>16&255,n>>8&255,n&255];
 }
 
-function closeModal() {
-  document.getElementById('modalOverlay').classList.remove('open');
+function syncColors(){
+  primary=document.getElementById('primaryPicker').value;
+  secondary=document.getElementById('secondaryPicker').value;
+  accent=document.getElementById('accentPicker').value;
+  document.getElementById('primarySwatch').style.background=primary;
+  document.getElementById('secondarySwatch').style.background=secondary;
+  document.getElementById('accentSwatch').style.background=accent;
+  document.getElementById('primaryHex').textContent=primary.toUpperCase();
+  document.getElementById('secondaryHex').textContent=secondary.toUpperCase();
+  document.getElementById('accentHex').textContent=accent.toUpperCase();
+  document.getElementById('colourRef').textContent=`Primary: ${primary.toUpperCase()} · Secondary: ${secondary.toUpperCase()} · Accent: ${accent.toUpperCase()}`;
+  redraw();
 }
 
-function closeModalCheck(e) {
-  if (e.target === document.getElementById('modalOverlay')) closeModal();
+['primaryPicker','secondaryPicker','accentPicker'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',syncColors);
+});
+
+function setPattern(p,btn){
+  pattern=p;
+  document.querySelectorAll('.pattern-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  redraw();
 }
 
-function simulateDownload(filename) {
-  // In a real deployment, this would be a real file URL
-  // For demo purposes, show a quick notification
-  const btn = event.target;
-  const orig = btn.textContent;
-  btn.textContent = '✓ Ready';
-  btn.style.background = 'var(--lime)';
-  btn.style.color = 'var(--pitch)';
-  setTimeout(() => {
-    btn.textContent = orig;
-    btn.style.background = '';
-    btn.style.color = '';
-  }, 2000);
+// CANVAS DRAWING
+const canvas = document.getElementById('jerseyCanvas');
+const ctx = canvas.getContext('2d');
+
+function redraw(){
+  const W=canvas.width, H=canvas.height;
+  ctx.clearRect(0,0,W,H);
+
+  const p=primary, s=secondary, a=accent;
+
+  // Jersey body path
+  function jerseyPath(){
+    ctx.beginPath();
+    ctx.moveTo(95,20);
+    ctx.bezierCurveTo(80,14,55,22,38,42);
+    ctx.lineTo(10,85);
+    ctx.lineTo(32,96);
+    ctx.lineTo(28,310);
+    ctx.lineTo(272,310);
+    ctx.lineTo(268,96);
+    ctx.lineTo(290,85);
+    ctx.lineTo(262,42);
+    ctx.bezierCurveTo(245,22,220,14,205,20);
+    // collar
+    ctx.bezierCurveTo(185,30,165,38,150,36);
+    ctx.bezierCurveTo(140,44,130,48,125,46);
+    ctx.lineTo(115,34);
+    ctx.bezierCurveTo(110,48,120,52,125,46);
+    ctx.bezierCurveTo(120,52,110,48,115,34);
+    ctx.bezierCurveTo(110,48,100,52,95,46);
+    ctx.bezierCurveTo(100,52,110,48,115,34);
+    ctx.lineTo(115,34);
+    ctx.bezierCurveTo(110,48,100,52,95,46);
+    ctx.bezierCurveTo(90,44,80,40,75,30);
+    ctx.closePath();
+  }
+
+  // Draw jersey with pattern
+  function drawBody(){
+    // Save clip
+    ctx.save();
+    // Body fill based on pattern
+    if(pattern==='solid'){
+      fillJersey(p, s, 'solid');
+    } else if(pattern==='stripe'){
+      fillJersey(p, s, 'stripe');
+    } else if(pattern==='halves'){
+      fillJersey(p, s, 'halves');
+    } else if(pattern==='sash'){
+      fillJersey(p, s, 'sash');
+    } else if(pattern==='thirds'){
+      fillJersey(p, s, 'thirds');
+    } else if(pattern==='hoop'){
+      fillJersey(p, s, 'hoop');
+    }
+    ctx.restore();
+  }
+
+  function jerseyClipPath(){
+    ctx.beginPath();
+    ctx.moveTo(95,20);
+    ctx.lineTo(75,30);
+    ctx.bezierCurveTo(60,36,38,46,38,42);
+    ctx.lineTo(10,85);
+    ctx.lineTo(32,96);
+    ctx.lineTo(28,310);
+    ctx.lineTo(272,310);
+    ctx.lineTo(268,96);
+    ctx.lineTo(290,85);
+    ctx.lineTo(262,42);
+    ctx.bezierCurveTo(262,46,240,36,225,30);
+    ctx.lineTo(205,20);
+    ctx.bezierCurveTo(185,28,168,36,150,36);
+    ctx.lineTo(130,28);
+    ctx.lineTo(115,34);
+    ctx.lineTo(100,28);
+    ctx.lineTo(80,36);
+    ctx.closePath();
+  }
+
+  function fillJersey(col1, col2, mode){
+    ctx.save();
+    jerseyClipPath();
+    ctx.clip();
+
+    if(mode==='solid'){
+      ctx.fillStyle=col1;
+      ctx.fill();
+      // Yoke/shoulder panel
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(95,20); ctx.lineTo(75,30); ctx.lineTo(38,60); ctx.lineTo(38,96); ctx.lineTo(32,96); ctx.lineTo(10,85); ctx.lineTo(38,42); ctx.bezierCurveTo(55,22,80,14,95,20); ctx.closePath();
+      ctx.moveTo(205,20); ctx.lineTo(225,30); ctx.lineTo(262,60); ctx.lineTo(262,96); ctx.lineTo(268,96); ctx.lineTo(290,85); ctx.lineTo(262,42); ctx.bezierCurveTo(245,22,220,14,205,20); ctx.closePath();
+      // collar yoke centre
+      ctx.moveTo(95,20); ctx.lineTo(80,36); ctx.lineTo(100,28); ctx.lineTo(115,34); ctx.lineTo(130,28); ctx.lineTo(150,36); ctx.lineTo(165,28); ctx.lineTo(180,36); ctx.lineTo(200,28); ctx.lineTo(205,20); ctx.lineTo(150,40); ctx.closePath();
+      ctx.fillStyle=col2;
+      ctx.fill();
+      ctx.restore();
+    } else if(mode==='stripe'){
+      ctx.fillStyle=col1;
+      ctx.fillRect(0,0,W,H);
+      for(let x=0;x<W;x+=24){
+        if(Math.floor(x/24)%2===0){
+          ctx.fillStyle=col2;
+          ctx.fillRect(x,0,12,H);
+        }
+      }
+    } else if(mode==='halves'){
+      ctx.fillStyle=col1;
+      ctx.fillRect(0,0,W/2,H);
+      ctx.fillStyle=col2;
+      ctx.fillRect(W/2,0,W/2,H);
+    } else if(mode==='sash'){
+      ctx.fillStyle=col1;
+      ctx.fillRect(0,0,W,H);
+      ctx.save();
+      ctx.rotate(-0.3);
+      ctx.fillStyle=col2;
+      ctx.fillRect(-50,80,160,100);
+      ctx.restore();
+    } else if(mode==='thirds'){
+      const w3=W/3;
+      ctx.fillStyle=col2; ctx.fillRect(0,0,w3,H);
+      ctx.fillStyle=col1; ctx.fillRect(w3,0,w3,H);
+      ctx.fillStyle=col2; ctx.fillRect(w3*2,0,w3,H);
+    } else if(mode==='hoop'){
+      ctx.fillStyle=col1;
+      ctx.fillRect(0,0,W,H);
+      for(let y=0;y<H;y+=32){
+        ctx.fillStyle=col2;
+        ctx.fillRect(0,y,W,16);
+      }
+    }
+    ctx.restore();
+  }
+
+  // Draw main body
+  drawBody();
+
+  // Outline / shadow
+  jerseyClipPath();
+  ctx.strokeStyle='rgba(0,0,0,0.45)';
+  ctx.lineWidth=3;
+  ctx.stroke();
+
+  // Sleeve seam lines
+  ctx.save();
+  ctx.strokeStyle='rgba(0,0,0,0.2)';
+  ctx.lineWidth=1.5;
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(38,60); ctx.lineTo(32,96); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(262,60); ctx.lineTo(268,96); ctx.stroke();
+  ctx.restore();
+
+  // Collar
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(115,34);
+  ctx.bezierCurveTo(112,52,100,56,95,50);
+  ctx.bezierCurveTo(98,44,105,42,110,44);
+  ctx.bezierCurveTo(112,46,113,50,115,50);
+  ctx.bezierCurveTo(117,50,118,46,120,44);
+  ctx.bezierCurveTo(125,42,132,44,135,50);
+  ctx.bezierCurveTo(130,56,118,52,115,34);
+  ctx.closePath();
+  // Simple V collar
+  ctx.beginPath();
+  ctx.moveTo(105,28);
+  ctx.lineTo(115,60);
+  ctx.lineTo(125,28);
+  ctx.bezierCurveTo(122,34,118,36,115,36);
+  ctx.bezierCurveTo(112,36,108,34,105,28);
+  ctx.closePath();
+  ctx.fillStyle='rgba(0,0,0,0.85)';
+  ctx.fill();
+  ctx.restore();
+
+  // BADGE circle
+  ctx.save();
+  ctx.beginPath();
+  ctx.arc(90,100,20,0,Math.PI*2);
+  ctx.fillStyle='rgba(255,255,255,0.08)';
+  ctx.fill();
+  ctx.strokeStyle='rgba(255,255,255,0.2)';
+  ctx.lineWidth=1;
+  ctx.stroke();
+  ctx.fillStyle='rgba(255,255,255,0.5)';
+  ctx.font='bold 9px Barlow Condensed, sans-serif';
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillText('BADGE',90,100);
+  ctx.restore();
+
+  // Number
+  const num = document.getElementById('kitNumber').value.replace('#','') || '7';
+  ctx.save();
+  ctx.font=`900 100px 'Barlow Condensed', sans-serif`;
+  ctx.textAlign='center';
+  ctx.textBaseline='middle';
+  ctx.fillStyle=accent+'99';
+  ctx.fillText(num, 155, 210);
+  ctx.restore();
+
+  // Player name
+  const name=(document.getElementById('playerName').value||'').toUpperCase();
+  if(name){
+    ctx.save();
+    ctx.font=`700 18px 'Barlow Condensed', sans-serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillStyle=accent+'cc';
+    ctx.letterSpacing='0.1em';
+    ctx.fillText(name,150,265);
+    ctx.restore();
+  }
+
+  // Team name at bottom
+  const tn=(document.getElementById('teamName').value||'').toUpperCase();
+  if(tn){
+    ctx.save();
+    ctx.font=`600 12px 'Barlow Condensed', sans-serif`;
+    ctx.textAlign='center';
+    ctx.textBaseline='middle';
+    ctx.fillStyle=accent+'88';
+    ctx.fillText(tn,150,290);
+    ctx.restore();
+  }
+
+  // Highlight sheen
+  ctx.save();
+  jerseyClipPath();
+  ctx.clip();
+  const shine=ctx.createLinearGradient(60,0,200,200);
+  shine.addColorStop(0,'rgba(255,255,255,0.08)');
+  shine.addColorStop(0.4,'rgba(255,255,255,0.02)');
+  shine.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=shine;
+  ctx.fillRect(0,0,W,H);
+  ctx.restore();
 }
 
-// Keyboard close
-document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+// INIT
+syncColors();
 </script>
 </body>
 </html>
